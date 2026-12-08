@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4a2d20">
+  <meta name="description" content="Imbas menu kafe dan lihat pratonton makanan dalam AR.">
+  <title>AR Menu Kafe</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script defer src="./menu-data.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="AR Menu Kafe, halaman utama">
+        <span class="brand-mark" aria-hidden="true">☕</span>
+        <span>AR Menu <strong>Kafe</strong></span>
+      </a>
+      <button id="open-menu" class="button button-quiet" type="button">Lihat Menu</button>
+    </header>
+
+    <section class="welcome-card" aria-labelledby="welcome-title">
+      <p class="eyebrow">Rasa lebih dekat</p>
+      <h1 id="welcome-title">Pilih. Imbas. Nikmati.</h1>
+      <p class="welcome-copy">Halakan kamera ke gambar makanan pada menu untuk melihat pratonton 3D di atasnya.</p>
+      <button id="start-scan" class="button button-primary" type="button">
+        <span aria-hidden="true">◎</span> Mula Imbas
+      </button>
+      <p id="status" class="status" role="status" aria-live="polite">Sedang menyemak fail AR…</p>
+    </section>
+
+    <section class="menu-preview" aria-labelledby="menu-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Dari dapur kami</p>
+          <h2 id="menu-heading">Menu pilihan</h2>
+        </div>
+        <span class="menu-count">4 pilihan</span>
+      </div>
+      <div id="menu-list" class="menu-list"></div>
+    </section>
+
+    <p class="footer-note">Pratonton AR untuk pengalaman menu. Hidangan sebenar mungkin berbeza.</p>
+  </main>
+
+  <section id="ar-view" class="ar-view" aria-label="Paparan imbasan realiti terimbuh" hidden>
+    <div id="ar-stage" class="ar-stage"></div>
+    <header class="scan-header">
+      <button id="close-scan" class="icon-button" type="button" aria-label="Tutup imbasan">×</button>
+      <div class="scan-title">
+        <strong>AR Menu Kafe</strong>
+        <span>Imbas gambar pada menu</span>
+      </div>
+      <button id="scan-menu" class="button button-light" type="button">Menu</button>
+    </header>
+
+    <p id="scan-hint" class="scan-hint">Arahkan kamera ke gambar makanan pada menu</p>
+    <article id="item-card" class="item-card" aria-live="polite" hidden>
+      <div class="item-card-copy">
+        <p class="eyebrow">Pilihan anda</p>
+        <h2 id="item-name"></h2>
+        <p id="item-desc"></p>
+        <strong id="item-price" class="item-price"></strong>
+      </div>
+      <button id="item-menu" class="button button-primary" type="button">Lihat Menu</button>
+    </article>
+  </section>
+
+  <div id="menu-sheet" class="sheet-backdrop" hidden>
+    <section class="menu-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-heading">
+        <div>
+          <p class="eyebrow">Semua pilihan</p>
+          <h2 id="sheet-title">Menu Kafe</h2>
+        </div>
+        <button id="close-menu" class="icon-button icon-button-dark" type="button" aria-label="Tutup menu">×</button>
+      </div>
+      <div id="sheet-menu-list" class="sheet-menu-list"></div>
+      <p class="sheet-note">Pilih hidangan kegemaran anda dan imbas gambarnya pada menu bercetak.</p>
+    </section>
+  </div>
+
+  <noscript><p class="noscript-note">JavaScript perlu diaktifkan untuk menggunakan imbasan AR.</p></noscript>
+</body>
+</html>
