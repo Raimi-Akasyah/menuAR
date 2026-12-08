@@ -1,0 +1,12 @@
+AR Menu Kafe original demo assets
+
+Models:
+Burger, Iced Latte and Red Velvet illustrations created locally from primitive shapes and plain-color materials.
+No third-party food-model files are included.
+
+Target artwork:
+Three original generated demonstration images created for this prototype.
+
+Libraries:
+MindAR - https://github.com/hiukim/mind-ar-js - MIT
+A-Frame - https://aframe.io/ - MIT

@@ -1,0 +1,17 @@
+AR Menu Kafe self-made asset record
+
+Burger GLB:
+Original primitive illustration generated for this project.
+
+Iced Latte GLB:
+Original primitive illustration generated for this project.
+
+Red Velvet GLB:
+Original primitive illustration generated for this project.
+
+Target images:
+Original demonstration artwork generated for this project.
+
+Library notices:
+MindAR MIT licence: assets/vendor/MINDAR-LICENSE.txt
+A-Frame MIT licence: assets/vendor/AFRAME-LICENSE.txt
