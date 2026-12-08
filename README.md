@@ -10,22 +10,28 @@ Projek WebAR statik untuk menu kafe. Pelanggan mengimbas gambar makanan pada men
 - `menu-data.js` — data empat hidangan. Bahagian **EDIT DI SINI** untuk mengubahnya.
 - `models/README.txt` — arahan dan nama fail model `.glb`.
 - `targets/README.txt` — arahan compile target.
-- `targets.mind` — fail hasil compile yang anda perlu sediakan dan letakkan di folder utama.
+- `targets.mind` — empat kad contoh sudah di-compile dan fail ini disertakan di folder utama.
 
-Projek menggunakan A-Frame 1.5.0 dan MindAR 1.2.5 daripada CDN yang dinyatakan dalam `index.html`, serta HTML, CSS dan JavaScript biasa. Sambungan internet diperlukan untuk memuatkan dua pustaka tersebut. Model GLB tidak dibekalkan; sfera berwarna akan menggantikannya sehingga anda menambah model.
+Projek menggunakan A-Frame 1.5.0 dan MindAR 1.2.5 daripada jsDelivr, serta HTML, CSS dan JavaScript biasa. Sambungan internet diperlukan untuk memuatkan dua pustaka tersebut. Laluan `aframe.min.js` yang diminta asalnya memulangkan 404, jadi `index.html` menggunakan bundle A-Frame 1.5.0 yang sah (`dist/aframe-master.min.js`). Model GLB tidak dibekalkan; sfera berwarna akan menggantikannya sehingga anda menambah model.
 
-## 1. Compile fail `targets.mind`
+## 1. Target imbasan
 
-1. Pilih empat gambar makanan yang akan dicetak pada menu. Gunakan gambar yang jelas, tajam dan tidak berulang.
-2. Buka [MindAR Image Targets Compiler](https://hiukim.github.io/mind-ar-js-doc/tools/compile/).
-3. Muat naik gambar satu demi satu mengikut urutan dalam array `MENU` di `menu-data.js`:
+`targets.mind` sudah disertakan, jadi anda boleh terus menguji AR menggunakan empat kad contoh dalam `targets/`:
+   - `nasi-lemak-special.jpg`
+   - `mee-goreng-mamak.jpg`
+   - `teh-tarik.jpg`
+   - `roti-canai.jpg`
+Kad contoh itu ialah ilustrasi asal untuk ujian. Jika anda mahu menggunakan gambar sebenar pada menu bercetak, compile semula:
+
+1. Buka [MindAR Image Targets Compiler](https://hiukim.github.io/mind-ar-js-doc/tools/compile/).
+2. Muat naik gambar mengikut urutan dalam array `MENU` di `menu-data.js`:
    1. Nasi Lemak Special
    2. Mee Goreng Mamak
    3. Teh Tarik
    4. Roti Canai
-4. Jalankan proses compile dan muat turun fail `targets.mind`.
-5. Salin fail itu ke **folder utama projek**, searas dengan `index.html` — bukan ke dalam folder `targets/`.
-6. Gambar yang diletakkan pada menu bercetak mestilah gambar yang sama dengan gambar yang digunakan semasa compile.
+3. Tekan **Start**, tunggu compile selesai dan muat turun fail `targets.mind`.
+4. Gantikan `targets.mind` di **folder utama projek**, searas dengan `index.html`.
+5. Cetak gambar yang sama seperti fail compile. Gambar lain tidak akan sepadan dengan target.
 
 Susunan gambar menentukan `targetIndex`. Jika anda menukar atau menyusun semula hidangan dalam `menu-data.js`, compile semula menggunakan gambar dalam susunan yang sama.
 
@@ -38,18 +44,23 @@ Susunan gambar menentukan `targetIndex`. Jika anda menukar atau menyusun semula 
    - `mee-goreng-mamak.glb`
    - `teh-tarik.glb`
    - `roti-canai.glb`
-4. Laraskan nilai `scale` dalam item berkenaan jika model terlalu besar atau kecil.
+4. Tukar `modelEnabled` kepada `true` pada item itu dalam `menu-data.js`, kemudian laraskan `scale` jika model terlalu besar atau kecil.
 
 Jika model belum ada atau gagal dimuatkan, bentuk sfera mengikut warna `color` digunakan sebagai ganti. Imbasan masih boleh diuji selagi `targets.mind` tersedia.
 
-## 3. Uji menggunakan VS Code Live Server
+## 3. Run secara local
 
-1. Buka folder projek ini dalam VS Code.
-2. Pasang sambungan **Live Server** jika belum ada.
-3. Klik kanan `index.html`, kemudian pilih **Open with Live Server**.
-4. Pastikan alamat bermula dengan `http://localhost` atau `http://127.0.0.1`. Kamera biasanya tidak dibenarkan jika halaman dibuka terus sebagai `file://`.
-5. Tekan **Mula Imbas** dan benarkan akses kamera. Halakan kamera pada gambar makanan yang telah digunakan untuk compile.
-6. Jika `targets.mind` belum diletakkan di folder utama, aplikasi akan memaparkan arahan dan tidak membuka kamera. Jika model GLB belum ada, sfera berwarna dipaparkan.
+Tak perlu npm atau install package. Cara paling ringkas, guna Python yang sedia ada:
+
+1. Buka terminal di folder projek.
+2. Jalankan `python -m http.server 8000`.
+3. Buka `http://localhost:8000` dalam pelayar.
+4. Tekan **Mula Imbas** dan benarkan akses kamera. Halakan kamera pada kad gambar contoh yang sama seperti fail JPG.
+5. Untuk hentikan server, tekan `Ctrl+C` dalam terminal.
+
+Pilihan lain ialah pasang sambungan **Live Server** dalam VS Code, klik kanan `index.html` dan pilih **Open with Live Server**. Guna alamat `http://localhost` atau `http://127.0.0.1`; kamera biasanya tidak dibenarkan jika halaman dibuka terus sebagai `file://`.
+
+`targets.mind` dan kad contoh sudah disertakan. Jika model GLB belum ada, sfera berwarna dipaparkan.
 
 Untuk imbasan pada telefon, laman mesti diterbitkan melalui HTTPS.
 

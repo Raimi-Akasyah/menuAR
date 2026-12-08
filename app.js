@@ -12,6 +12,8 @@ const modelAvailable = new Map();
 let targetAvailable = false;
 let scene;
 let activeTarget = -1;
+let sceneReady = false;
+let closeWhenReady = false;
 
 function setStatus(message) {
   status.textContent = message;
@@ -59,16 +61,13 @@ function checkLocalFile(path) {
 }
 
 async function checkAssets() {
-  const [hasTarget, ...models] = await Promise.all([
-    checkLocalFile('./targets.mind'),
-    ...MENU.map(item => checkLocalFile('./models/' + item.model))
-  ]);
+  const hasTarget = await checkLocalFile('./targets.mind');
   targetAvailable = hasTarget;
-  MENU.forEach((item, index) => modelAvailable.set(index, models[index]));
+  MENU.forEach((item, index) => modelAvailable.set(index, item.modelEnabled === true));
 
   if (!hasTarget) {
     setStatus('Fail targets.mind belum ada. Ikut langkah compile dalam targets/README.txt dan simpan fail itu di folder utama.');
-  } else if (models.some(available => !available)) {
+  } else if (MENU.some(item => !item.modelEnabled)) {
     setStatus('AR sedia. Model yang belum ditambah akan dipaparkan sebagai bentuk sementara.');
   } else {
     setStatus('AR sedia. Tekan “Mula Imbas” dan benarkan akses kamera.');
@@ -138,24 +137,30 @@ function addTarget(sceneElement, item, index) {
   sceneElement.append(target);
 }
 
-function stopCurrentScene() {
+function stopUnreadyVideo() {
   const system = scene && scene.systems && scene.systems['mindar-image-system'];
-  if (system) {
-    try {
-      system.stop();
-    } catch (error) {
-      setStatus('Kamera sedang ditutup. Jika masih aktif, tutup tab ini untuk menghentikannya.');
-    }
+  const video = system && system.video;
+  if (!video) return;
+  if (video.srcObject) {
+    video.srcObject.getTracks().forEach(track => track.stop());
   }
+  video.remove();
+  system.video = null;
 }
 
 function handleArError() {
-  stopCurrentScene();
+  if (sceneReady) {
+    arStage.replaceChildren();
+    scene = null;
+    sceneReady = false;
+  } else {
+    stopUnreadyVideo();
+  }
+  closeWhenReady = false;
   arView.hidden = true;
-  arStage.replaceChildren();
   hideItem();
-  scene = null;
   startButton.disabled = false;
+  byId('close-scan').disabled = false;
   setStatus('Kamera tidak dapat dimulakan. Pastikan laman dibuka melalui HTTPS atau localhost dan benarkan akses kamera.');
   startButton.focus();
 }
@@ -178,6 +183,12 @@ function startScene() {
   arView.hidden = false;
   hideItem();
 
+  if (scene) {
+    closeWhenReady = false;
+    beginScene();
+    return;
+  }
+
   scene = makeEntity('a-scene', {
     embedded: '',
     'mindar-image': 'imageTargetSrc: ./targets.mind; autoStart: false; maxTrack: 1; uiLoading: no; uiScanning: no; uiError: no',
@@ -187,6 +198,10 @@ function startScene() {
     'device-orientation-permission-ui': 'enabled: false'
   });
   scene.addEventListener('arError', handleArError);
+  scene.addEventListener('arReady', () => {
+    sceneReady = true;
+    if (closeWhenReady) closeScanner();
+  }, { once: true });
   MENU.forEach((item, index) => addTarget(scene, item, index));
   scene.append(makeEntity('a-camera', {
     position: '0 0 0',
@@ -194,35 +209,46 @@ function startScene() {
   }));
   arStage.append(scene);
 
-  const begin = () => {
-    const system = scene.systems && scene.systems['mindar-image-system'];
-    if (!system) {
-      handleArError();
-      setStatus('MindAR tidak dapat dimulakan. Semak sambungan internet dan muat semula halaman.');
-      return;
-    }
-    try {
-      Promise.resolve(system.start()).catch(handleArError);
-    } catch (error) {
-      handleArError();
-    }
-  };
-  if (scene.hasLoaded) begin();
-  else scene.addEventListener('loaded', begin, { once: true });
+  if (scene.hasLoaded) beginScene();
+  else scene.addEventListener('loaded', beginScene, { once: true });
+}
+
+function beginScene() {
+  const system = scene && scene.systems && scene.systems['mindar-image-system'];
+  if (!system) {
+    handleArError();
+    setStatus('MindAR tidak dapat dimulakan. Semak sambungan internet dan muat semula halaman.');
+    return;
+  }
+  try {
+    Promise.resolve(system.start()).catch(handleArError);
+  } catch (error) {
+    handleArError();
+  }
+}
+
+function closeScanner() {
+  if (scene && !sceneReady) {
+    closeWhenReady = true;
+    setStatus('Kamera sedang dimulakan dan akan ditutup sebaik sedia.');
+    byId('close-scan').disabled = true;
+    return;
+  }
+  arView.hidden = true;
+  arStage.replaceChildren();
+  scene = null;
+  sceneReady = false;
+  closeWhenReady = false;
+  byId('close-scan').disabled = false;
+  startButton.disabled = false;
+  setStatus('Imbasan ditutup. Tekan “Mula Imbas” untuk cuba lagi.');
 }
 
 populateMenus();
 checkAssets();
 
 startButton.addEventListener('click', startScene);
-byId('close-scan').addEventListener('click', () => {
-  stopCurrentScene();
-  arView.hidden = true;
-  arStage.replaceChildren();
-  scene = null;
-  startButton.disabled = false;
-  setStatus('Imbasan ditutup. Tekan “Mula Imbas” untuk cuba lagi.');
-});
+byId('close-scan').addEventListener('click', closeScanner);
 byId('open-menu').addEventListener('click', () => setMenuOpen(true));
 byId('scan-menu').addEventListener('click', () => setMenuOpen(true));
 byId('item-menu').addEventListener('click', () => setMenuOpen(true));
@@ -234,5 +260,6 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !menuSheet.hidden) setMenuOpen(false);
 });
 window.addEventListener('pagehide', () => {
-  stopCurrentScene();
+  if (sceneReady) arStage.replaceChildren();
+  else stopUnreadyVideo();
 });
